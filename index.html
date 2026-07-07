@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Underwater Research Lab</title>
+    <link rel="stylesheet" href="UWfull2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.20.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-water logo-icon"></i>
+                <div class="logo-text">Underwater Research Lab<span></span></div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="upload">Data Upload</a></li>
+                    <li><a href="#" class="nav-link" data-page="preprocessing">Preprocessing</a></li>
+                    <li><a href="#" class="nav-link" data-page="enhancement">Turbid Enhancement</a></li>
+                    <li><a href="#" class="nav-link" data-page="population">Population Count</a></li>
+                    <li><a href="#" class="nav-link" data-page="annotation">Annotation</a></li>
+                </ul>
+            </nav>
+            <div class="header-action">
+                <button class="continue-btn" id="continue-processing">
+                    <i class="fas fa-arrow-right"></i> Continue to Processing
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <section id="home-page" class="page active">
+            <div class="hero">
+                <h1>Underwater Coral Detection System</h1>
+                <p>Advanced image processing platform for enhancing and analyzing coral reefs in underwater imagery.</p>
+                <button class="start-btn" id="start-processing">
+                    <i class="fas fa-play-circle"></i> Start Processing
+                </button>
+            </div>
+            
+            <h2 class="section-title">How It Works</h2>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <i class="fas fa-cloud-upload-alt feature-icon"></i>
+                    <h3>Multiple Upload Options</h3>
+                    <p>Upload from camera, computer storage, or open-source URLs. Our platform supports various underwater image formats.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-sliders-h feature-icon"></i>
+                    <h3>Image Enhancement</h3>
+                    <p>Apply filters to enhance coral visibility in underwater images with advanced preprocessing.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <i class="fas fa-water feature-icon"></i>
+                    <h3>Turbid Enhancement</h3>
+                    <p>Specialized 4-step pipeline for enhancing turbid underwater images and improving coral visibility.</p>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>About Coral Image Processing</h3>
+                <p>This platform uses advanced computer vision techniques to enhance underwater coral imagery. The system applies specialized filters to improve image clarity, reduce turbidity, and enhance coral features for better analysis and monitoring.</p>
+                
+                <div class="yolo-info">
+                    <div class="yolo-feature">
+                        <i class="fas fa-bolt"></i>
+                        <h4>Real-time Processing</h4>
+                        <p>Fast image processing with instant results</p>
+                    </div>
+                    <div class="yolo-feature">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>4-Step Pipeline</h4>
+                        <p>Complete turbid enhancement workflow</p>
+                    </div>
+                    <div class="yolo-feature">
+                        <i class="fas fa-calculator"></i>
+                        <h4>Quality Metrics</h4>
+                        <p>Quantitative evaluation of enhancement</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Upload Page -->
+        <section id="upload-page" class="page">
+            <h2 class="section-title">Data Upload</h2>
+            <p class="section-subtitle">Upload underwater coral images from camera, computer storage, or open-source URLs.</p>
+            
+            <div class="upload-options">
+                <!-- Camera Upload -->
+                <div class="upload-card" id="camera-card">
+                    <div class="upload-header">
+                        <i class="fas fa-camera"></i>
+                        <h3>Live Camera Capture</h3>
+                    </div>
+                    <p>Capture real-time images directly from your camera for immediate processing</p>
+                    
+                    <div class="camera-preview-container">
+                        <div class="camera-preview" id="camera-preview">
+                            <div class="camera-placeholder" id="camera-placeholder">
+                                <i class="fas fa-camera"></i>
+                                <p>Camera preview will appear here</p>
+                                <p class="camera-subtext">Click "Start Camera" to begin</p>
+                            </div>
+                            <video id="camera-feed" autoplay playsinline style="display: none;"></video>
+                            <canvas id="capture-canvas" style="display: none;"></canvas>
+                        </div>
+                        
+                        <div class="captured-preview" id="captured-preview">
+                            <div class="captured-placeholder">
+                                <i class="fas fa-image"></i>
+                                <p>Captured image will appear here</p>
+                            </div>
+                            <img id="captured-image" style="display: none;">
+                        </div>
+                    </div>
+                    
+                    <div class="camera-controls">
+                        <button class="secondary-btn" id="start-camera">
+                            <i class="fas fa-video"></i> Start Camera
+                        </button>
+                        <button class="secondary-btn" id="stop-camera" disabled>
+                            <i class="fas fa-stop"></i> Stop Camera
+                        </button>
+                        <button class="primary-btn" id="capture-btn" disabled>
+                            <i class="fas fa-camera"></i> Capture Image
+                        </button>
+                    </div>
+                    
+                    <div class="capture-actions">
+                        <button class="secondary-btn" id="retake-capture">
+                            <i class="fas fa-redo"></i> Retake
+                        </button>
+                        <button class="primary-btn" id="use-capture" disabled>
+                            <i class="fas fa-check"></i> Use This Image
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Computer Storage Upload -->
+                <div class="upload-card active" id="storage-card">
+                    <div class="upload-header">
+                        <i class="fas fa-folder-open"></i>
+                        <h3>Computer Storage</h3>
+                    </div>
+                    <p>Upload images or videos from your computer storage</p>
+                    
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & drop files here</p>
+                        <p class="drop-subtext">Supports JPG, PNG, WEBP (Max 50MB)</p>
+                    </div>
+                    
+                    <div class="browse-section">
+                        <p>Or browse files from your computer:</p>
+                        <button class="primary-btn full-width-btn" id="browse-files-btn">
+                            <i class="fas fa-folder"></i> Browse Files
+                        </button>
+                        <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="file-info">
+                        <p><i class="fas fa-info-circle"></i> Upload turbid underwater images for best results</p>
+                    </div>
+                </div>
+                
+                <!-- Open Source Upload -->
+                <div class="upload-card" id="opensource-card">
+                    <div class="upload-header">
+                        <i class="fas fa-external-link-alt"></i>
+                        <h3>Open Source URL</h3>
+                    </div>
+                    <p>Paste a URL link to any underwater coral image from the web</p>
+                    
+                    <div class="url-input-section">
+                        <input type="url" id="image-url" placeholder="https://example.com/turbid-coral-image.jpg">
+                        <button class="url-btn" id="fetch-url-btn">
+                            <i class="fas fa-download"></i> Load from URL
+                        </button>
+                    </div>
+                    
+                    <div class="url-examples">
+                        <p><i class="fas fa-lightbulb"></i> Try these example URLs:</p>
+                        <div class="example-links">
+                            <div class="example-link" data-url="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+                                Turbid Coral Sample 1
+                            </div>
+                            <div class="example-link" data-url="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+                                Turbid Coral Sample 2
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Selected/Uploaded Files Display -->
+            <div class="uploaded-images-section">
+                <h3 class="subsection-title">
+                    <i class="fas fa-images"></i> Selected Files
+                    <span class="file-count" id="file-count">(0 files)</span>
+                </h3>
+                
+                <div class="selected-files-container" id="selected-files-container">
+                    <div class="no-files-message">
+                        <i class="fas fa-image"></i>
+                        <p>No files selected yet. Upload files using any of the methods above.</p>
+                        <p class="upload-hint">Click on any image to select it for processing</p>
+                    </div>
+                    <div class="file-grid" id="file-grid"></div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="secondary-btn" id="clear-files">
+                        <i class="fas fa-trash"></i> Clear All Files
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preprocessing Page -->
+        <section id="preprocessing-page" class="page">
+            <div class="page-header">
+                <h2 class="section-title">Image Preprocessing</h2>
+                <p class="section-subtitle">Apply individual filters to enhance underwater images. Click any filter to automatically process.</p>
+            </div>
+            
+            <div class="preprocessing-layout">
+                <!-- Filter Boxes (Always visible) -->
+                <div class="filter-boxes-container">
+                    <div class="filter-category-box">
+                        <h3><i class="fas fa-filter"></i> Denoising Filters</h3>
+                        <div class="filter-box" data-filter="median">
+                            <div class="filter-icon">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <h4>Median Filter</h4>
+                            <p class="filter-desc">Reduces noise while preserving edges</p>
+                        </div>
+                        <div class="filter-box" data-filter="bilateral">
+                            <div class="filter-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h4>Bilateral Filter</h4>
+                            <p class="filter-desc">Edge-preserving smoothing</p>
+                        </div>
+                        <div class="filter-box" data-filter="non-local">
+                            <div class="filter-icon">
+                                <i class="fas fa-square-root-alt"></i>
+                            </div>
+                            <h4>Non-local Means</h4>
+                            <p class="filter-desc">Advanced noise reduction</p>
+                        </div>
+                        <div class="filter-box" data-filter="wavelet">
+                            <div class="filter-icon">
+                                <i class="fas fa-wave-square"></i>
+                            </div>
+                            <h4>Wavelet Denoising</h4>
+                            <p class="filter-desc">Frequency-based denoising</p>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-category-box">
+                        <h3><i class="fas fa-sun"></i> Enhancement Algorithms</h3>
+                        <div class="filter-box" data-filter="clahe">
+                            <div class="filter-icon">
+                                <i class="fas fa-adjust"></i>
+                            </div>
+                            <h4>CLAHE</h4>
+                            <p class="filter-desc">Contrast enhancement</p>
+                        </div>
+                        <div class="filter-box" data-filter="white-balance">
+                            <div class="filter-icon">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                            <h4>White Balance</h4>
+                            <p class="filter-desc">Color correction</p>
+                        </div>
+                        <div class="filter-box" data-filter="multi-scale">
+                            <div class="filter-icon">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                            </div>
+                            <h4>Multi Scale Fusion</h4>
+                            <p class="filter-desc">Combines multiple exposures</p>
+                        </div>
+                        <div class="filter-box" data-filter="gamma">
+                            <div class="filter-icon">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <h4>Gamma Correction</h4>
+                            <p class="filter-desc">Brightness adjustment</p>
+                        </div>
+                        <div class="filter-box" data-filter="retinex">
+                            <div class="filter-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h4>Retinex Theory</h4>
+                            <p class="filter-desc">Color constancy</p>
+                        </div>
+                        <div class="filter-box" data-filter="red-channel">
+                            <div class="filter-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <h4>Red Channel Compensation</h4>
+                            <p class="filter-desc">Restores red channel</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Image Comparison -->
+                <div class="image-comparison-container">
+                    <div class="image-comparison">
+                        <div class="image-box">
+                            <div class="image-box-header">
+                                <h3><i class="fas fa-image"></i> Original Image</h3>
+                                <span class="image-size" id="original-size">-</span>
+                            </div>
+                            <div class="image-placeholder" id="original-image-container">
+                                <div class="placeholder-content" id="original-placeholder">
+                                    <i class="fas fa-water"></i>
+                                    <p>Select an image to process</p>
+                                </div>
+                                <img id="original-image" style="display: none;">
+                            </div>
+                            <div class="image-info" id="original-info">
+                                <p><i class="fas fa-info-circle"></i> No image selected</p>
+                            </div>
+                        </div>
+                        
+                        <div class="image-box">
+                            <div class="image-box-header">
+                                <h3><i class="fas fa-magic"></i> Processed Image</h3>
+                                <div class="processing-status" id="processing-status">
+                                    <i class="fas fa-sync fa-spin"></i> Processing...
+                                </div>
+                            </div>
+                            <div class="image-placeholder" id="processed-image-container">
+                                <div class="placeholder-content" id="processed-placeholder">
+                                    <i class="fas fa-cogs"></i>
+                                    <p>Click a filter to process image</p>
+                                    <p class="processing-hint">Filter will apply automatically</p>
+                                </div>
+                                <img id="processed-image" style="display: none;">
+                            </div>
+                            <div class="image-info" id="processed-info">
+                                <p><i class="fas fa-filter"></i> No filter applied yet</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Filter Display -->
+                    <div class="active-filter-card">
+                        <h4><i class="fas fa-check-circle"></i> Active Filter</h4>
+                        <div class="active-filter-name" id="selected-filter-display">None selected</div>
+                        <div class="filter-description" id="filter-description">Click any filter box above to apply it</div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="secondary-btn" id="reset-processing">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="primary-btn" id="proceed-enhancement">
+                            Continue to Turbid Enhancement <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Turbid Enhancement Page -->
+<!-- Turbid Enhancement Page -->
+<section id="enhancement-page" class="page">
+    <div class="page-header">
+        <h2 class="section-title">Turbid Enhancement Pipeline</h2>
+        <p class="section-subtitle">Complete 4-step pipeline for enhancing turbid underwater images. Click "Run Pipeline" to run all steps automatically.</p>
+    </div>
+    
+    <!-- Pipeline Steps -->
+    <div class="pipeline-container">
+        <div class="pipeline-steps">
+            <div class="pipeline-step active">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Underwater Haze Removal</h4>
+                    <p>Removes scattering due to turbidity using Dark Channel Prior</p>
+                </div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>RGB → LAB Conversion</h4>
+                    <p>Separates brightness from color information</p>
+                </div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>CLAHE on L Channel</h4>
+                    <p>Improves contrast without over-amplification</p>
+                </div>
+            </div>
+            <div class="pipeline-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>LAB → RGB Conversion</h4>
+                    <p>Restores enhanced color image</p>
+                </div>
+            </div>
+        </div>
+        
+        <button class="pipeline-btn" id="run-pipeline">
+            <i class="fas fa-play"></i> Run Complete Pipeline
+        </button>
+    </div>
+    
+    <!-- Step-by-Step Output Display -->
+    <div class="pipeline-outputs-container">
+        <h3 class="subsection-title">
+            <i class="fas fa-layer-group"></i> Pipeline Step Outputs
+        </h3>
+        
+        <div class="step-outputs-grid">
+            <!-- Step 1 Output -->
+            <div class="step-output-box">
+                <div class="step-output-header">
+                    <h4>Step 1: Haze Removal</h4>
+                    <div class="step-status" id="step1-status">
+                        <i class="fas fa-clock"></i> Pending
+                    </div>
+                </div>
+                <div class="step-image-placeholder" id="step1-output-container">
+                    <div class="placeholder-content">
+                        <i class="fas fa-water"></i>
+                        <p>Dark Channel Prior output</p>
+                        <p class="processing-hint">Will appear after Step 1</p>
+                    </div>
+                    <img id="step1-output-image" style="display: none;">
+                </div>
+                <div class="step-description">
+                    <p><i class="fas fa-info-circle"></i> Removes scattering and haze using Dark Channel Prior algorithm</p>
+                </div>
+            </div>
+            
+            <!-- Step 2 Output -->
+            <div class="step-output-box">
+                <div class="step-output-header">
+                    <h4>Step 2: RGB → LAB</h4>
+                    <div class="step-status" id="step2-status">
+                        <i class="fas fa-clock"></i> Pending
+                    </div>
+                </div>
+                <div class="step-image-placeholder" id="step2-output-container">
+                    <div class="placeholder-content">
+                        <i class="fas fa-exchange-alt"></i>
+                        <p>LAB Color Space</p>
+                        <p class="processing-hint">Will appear after Step 2</p>
+                    </div>
+                    <img id="step2-output-image" style="display: none;">
+                </div>
+                <div class="step-description">
+                    <p><i class="fas fa-info-circle"></i> Converts image to LAB color space (L: lightness, A: green-red, B: blue-yellow)</p>
+                </div>
+            </div>
+            
+            <!-- Step 3 Output -->
+            <div class="step-output-box">
+                <div class="step-output-header">
+                    <h4>Step 3: CLAHE on L Channel</h4>
+                    <div class="step-status" id="step3-status">
+                        <i class="fas fa-clock"></i> Pending
+                    </div>
+                </div>
+                <div class="step-image-placeholder" id="step3-output-container">
+                    <div class="placeholder-content">
+                        <i class="fas fa-adjust"></i>
+                        <p>Enhanced L Channel</p>
+                        <p class="processing-hint">Will appear after Step 3</p>
+                    </div>
+                    <img id="step3-output-image" style="display: none;">
+                </div>
+                <div class="step-description">
+                    <p><i class="fas fa-info-circle"></i> Applies Contrast Limited Adaptive Histogram Equalization to lightness channel</p>
+                </div>
+            </div>
+            
+            <!-- Step 4 Output -->
+            <div class="step-output-box">
+                <div class="step-output-header">
+                    <h4>Step 4: LAB → RGB</h4>
+                    <div class="step-status" id="step4-status">
+                        <i class="fas fa-clock"></i> Pending
+                    </div>
+                </div>
+                <div class="step-image-placeholder" id="step4-output-container">
+                    <div class="placeholder-content">
+                        <i class="fas fa-exchange-alt"></i>
+                        <p>Final Enhanced Image</p>
+                        <p class="processing-hint">Will appear after Step 4</p>
+                    </div>
+                    <img id="step4-output-image" style="display: none;">
+                </div>
+                <div class="step-description">
+                    <p><i class="fas fa-info-circle"></i> Converts back to RGB with enhanced colors and contrast</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Image Comparison & Parameter Buttons -->
+    <div class="enhancement-layout">
+        <!-- Image Comparison -->
+        <div class="enhancement-comparison">
+            <div class="image-box">
+                <div class="image-box-header">
+                    <h3><i class="fas fa-image"></i> Original Image</h3>
+                    <span class="image-size" id="enhancement-input-size">-</span>
+                </div>
+                <div class="image-placeholder" id="enhancement-input-container">
+                    <div class="placeholder-content" id="enhancement-input-placeholder">
+                        <i class="fas fa-water"></i>
+                        <p>Select an image to enhance</p>
+                    </div>
+                    <img id="enhancement-input-image" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="image-box">
+                <div class="image-box-header">
+                    <h3><i class="fas fa-magic"></i> Final Enhanced Image</h3>
+                    <div class="processing-status" id="enhancement-status">
+                        <i class="fas fa-sync fa-spin"></i> Processing...
+                    </div>
+                </div>
+                <div class="image-placeholder" id="enhancement-output-container">
+                    <div class="placeholder-content" id="enhancement-output-placeholder">
+                        <i class="fas fa-cogs"></i>
+                        <p>Final enhanced result</p>
+                        <p class="processing-hint">Will appear after pipeline completion</p>
+                    </div>
+                    <img id="enhancement-output-image" style="display: none;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Parameter Selection & Display -->
+        <div class="parameter-display-container">
+            <h3><i class="fas fa-chart-line"></i> Quality Parameters</h3>
+            <p class="section-subtitle">Click any parameter button to view its values</p>
+            
+            <!-- Parameter Buttons -->
+            <div class="parameter-buttons">
+                <button class="parameter-btn active" data-param="entropy">
+                    <i class="fas fa-chart-line"></i> Information Entropy
+                </button>
+                <button class="parameter-btn" data-param="gradience">
+                    <i class="fas fa-mountain"></i> Average Gradience
+                </button>
+                <button class="parameter-btn" data-param="uiqm">
+                    <i class="fas fa-star"></i> UIQM Score
+                </button>
+            </div>
+            
+            <!-- Parameter Values Display -->
+            <div class="parameter-values">
+                <div class="parameter-card">
+                    <div class="parameter-header">
+                        <h4 id="selected-param-name">Information Entropy</h4>
+                        <div class="param-tooltip" title="Click buttons above to switch parameters">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                    </div>
+                    <div class="param-values-display">
+                        <div class="param-value-row">
+                            <span class="param-label">Original:</span>
+                            <span class="param-value" id="param-original">-</span>
+                        </div>
+                        <div class="param-value-row">
+                            <span class="param-label">Enhanced:</span>
+                            <span class="param-value" id="param-enhanced">-</span>
+                        </div>
+                    </div>
+                    <div class="param-description" id="param-description">
+                        Measures the amount of information in the image. Higher is better.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <button class="secondary-btn" id="reset-enhancement">
+            <i class="fas fa-redo"></i> Reset
+        </button>
+        <button class="primary-btn" id="download-enhanced">
+            <i class="fas fa-download"></i> Download Enhanced Image
+        </button>
+        <button class="primary-btn" id="return-home">
+            <i class="fas fa-home"></i> Return to Home
+        </button>
+    </div>
+</section>
+
+<!-- Add this new page section before the closing </main> tag -->
+<!-- Population Count Page -->
+<section id="population-page" class="page">
+    <div class="page-header">
+        <h2 class="section-title">Population Count Analysis</h2>
+        <p class="section-subtitle">Upload underwater videos to count fish and coral populations using ByteTrack tracking algorithm.</p>
+    </div>
+    
+    <div class="upload-section">
+        <div class="upload-card" id="video-upload-card">
+            <div class="upload-header">
+                <i class="fas fa-video"></i>
+                <h3>Video Upload</h3>
+            </div>
+            <p>Upload underwater videos for population counting (MP4, AVI, MOV)</p>
+            
+            <div class="video-upload-container">
+                <div class="video-drop-zone" id="video-drop-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop video file here</p>
+                    <p class="drop-subtext">Supports MP4, AVI, MOV (Max 200MB)</p>
+                </div>
+                
+                <div class="browse-section">
+                    <p>Or browse video from your computer:</p>
+                    <button class="primary-btn full-width-btn" id="browse-video-btn">
+                        <i class="fas fa-folder"></i> Browse Video File
+                    </button>
+                    <input type="file" id="video-input" accept="video/*" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="video-info">
+                <p><i class="fas fa-info-circle"></i> Upload underwater videos for accurate population counting</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Video Processing Section -->
+    <div class="video-processing-section" id="video-processing-section" style="display: none;">
+        <h3 class="subsection-title">
+            <i class="fas fa-cogs"></i> Video Processing
+        </h3>
+        
+        <div class="video-comparison-container">
+            <!-- Original Video -->
+            <div class="video-box">
+                <div class="video-box-header">
+                    <h3><i class="fas fa-video"></i> Original Video</h3>
+                    <div class="video-info-display">
+                        <span id="original-video-info">No video loaded</span>
+                    </div>
+                </div>
+                <div class="video-container" id="original-video-container">
+                    <video id="original-video" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-placeholder" id="original-video-placeholder">
+                        <i class="fas fa-video"></i>
+                        <p>Original video will appear here</p>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <button class="secondary-btn" id="capture-frame-btn">
+                        <i class="fas fa-camera"></i> Capture Current Frame
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Processed Video -->
+            <div class="video-box">
+                <div class="video-box-header">
+                    <h3><i class="fas fa-chart-line"></i> Processed Video</h3>
+                    <div class="processing-status" id="video-processing-status">
+                        <i class="fas fa-sync fa-spin"></i> Ready to Process
+                    </div>
+                </div>
+                <div class="video-container" id="processed-video-container">
+                    <video id="processed-video" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-placeholder" id="processed-video-placeholder">
+                        <i class="fas fa-cogs"></i>
+                        <p>Processed video will appear here</p>
+                        <p class="processing-hint">Click "Start Processing" to begin</p>
+                    </div>
+                </div>
+                <div class="population-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-fish"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Fish Count</h4>
+                            <div class="stat-value" id="fish-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-water"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Coral Count</h4>
+                            <div class="stat-value" id="coral-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>Processing Time</h4>
+                            <div class="stat-value" id="processing-time">0s</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Processing Controls -->
+        <div class="processing-controls">
+            <div class="control-group">
+                <h4><i class="fas fa-sliders-h"></i> Detection Settings</h4>
+                <div class="slider-container">
+                    <label for="confidence-slider">Confidence Threshold: <span id="confidence-value">0.4</span></label>
+                    <input type="range" id="confidence-slider" min="0.1" max="0.9" step="0.05" value="0.4">
+                </div>
+                <div class="slider-container">
+                    <label for="iou-slider">IOU Threshold: <span id="iou-value">0.6</span></label>
+                    <input type="range" id="iou-slider" min="0.1" max="0.9" step="0.05" value="0.6">
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="secondary-btn" id="reset-video">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button class="primary-btn" id="start-processing-video">
+                    <i class="fas fa-play"></i> Start Processing
+                </button>
+                <button class="primary-btn" id="download-processed-video" disabled>
+                    <i class="fas fa-download"></i> Download Processed Video
+                </button>
+            </div>
+        </div>
+        
+        <!-- Captured Frames Gallery -->
+        <div class="captured-frames-section" id="captured-frames-section" style="display: none;">
+            <h3 class="subsection-title">
+                <i class="fas fa-images"></i> Captured Frames
+            </h3>
+            <div class="frames-grid" id="frames-grid"></div>
+        </div>
+    </div>
+</section>
+<!-- YOLO Annotation Page -->
+<section id="annotation-page" class="page">
+    <div class="page-header">
+        <h2 class="section-title">YOLO Video Annotation</h2>
+        <p class="section-subtitle">Upload underwater videos for real-time YOLO object detection and annotation.</p>
+    </div>
+    
+    <div class="upload-section">
+        <div class="upload-card" id="yolo-upload-card">
+            <div class="upload-header">
+                <i class="fas fa-robot"></i>
+                <h3>YOLO Annotation</h3>
+            </div>
+            <p>Upload videos for YOLO-based object detection and annotation (MP4, AVI, MOV)</p>
+            
+            <div class="yolo-upload-container">
+                <div class="yolo-drop-zone" id="yolo-drop-zone">
+                    <i class="fas fa-video"></i>
+                    <p>Drag & drop video for YOLO annotation</p>
+                    <p class="drop-subtext">Supports MP4, AVI, MOV (Max 200MB)</p>
+                </div>
+                
+                <div class="browse-section">
+                    <p>Or browse video from your computer:</p>
+                    <button class="primary-btn full-width-btn" id="browse-yolo-btn">
+                        <i class="fas fa-folder"></i> Browse Video for YOLO
+                    </button>
+                    <input type="file" id="yolo-video-input" accept="video/*" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="yolo-info">
+                <p><i class="fas fa-info-circle"></i> YOLO (You Only Look Once) provides real-time object detection for fish and coral</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- YOLO Processing Section -->
+    <div class="yolo-processing-section" id="yolo-processing-section" style="display: none;">
+        <h3 class="subsection-title">
+            <i class="fas fa-robot"></i> YOLO Annotation Processing
+        </h3>
+        
+        <div class="yolo-comparison-container">
+            <!-- Original Video -->
+            <div class="video-box">
+                <div class="video-box-header">
+                    <h3><i class="fas fa-video"></i> Original Video</h3>
+                    <div class="video-info-display">
+                        <span id="yolo-original-video-info">No video loaded</span>
+                    </div>
+                </div>
+                <div class="video-container" id="yolo-original-video-container">
+                    <video id="yolo-original-video" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-placeholder" id="yolo-original-video-placeholder">
+                        <i class="fas fa-video"></i>
+                        <p>Original video will appear here</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- YOLO Annotated Video -->
+            <div class="video-box">
+                <div class="video-box-header">
+                    <h3><i class="fas fa-robot"></i>Annotated Video</h3>
+                    <div class="processing-status" id="yolo-processing-status">
+                        <i class="fas fa-sync"></i> Ready for Annotation
+                    </div>
+                </div>
+                <div class="video-container" id="yolo-annotated-video-container">
+                    <video id="yolo-annotated-video" controls style="display: none;">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-placeholder" id="yolo-annotated-video-placeholder">
+                        <i class="fas fa-robot"></i>
+                        <p>YOLO annotated video will appear here</p>
+                        <p class="processing-hint">Click "Start Annotation" to begin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- YOLO Detection Results -->
+        <div class="yolo-results-section">
+            <h3 class="subsection-title">
+                <i class="fas fa-chart-bar"></i> YOLO Detection Results
+            </h3>
+            
+            <div class="yolo-stats-container">
+                <div class="yolo-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Fish Detected</h4>
+                        <div class="stat-value" id="yolo-fish-count">0</div>
+                    </div>
+                </div>
+                
+                <div class="yolo-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Coral Detected</h4>
+                        <div class="stat-value" id="yolo-coral-count">0</div>
+                    </div>
+                </div>
+                
+                <div class="yolo-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Confidence</h4>
+                        <div class="stat-value" id="yolo-confidence">0%</div>
+                    </div>
+                </div>
+                
+                <div class="yolo-stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Processing Time</h4>
+                        <div class="stat-value" id="yolo-processing-time">0s</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detection Classes -->
+            <div class="yolo-classes-container">
+                <h4><i class="fas fa-tags"></i> Detection Classes</h4>
+                <div class="yolo-classes-grid">
+                    <div class="yolo-class-item fish-class">
+                        <span class="class-color" style="background-color: #FF6B6B;"></span>
+                        <span class="class-name">Fish</span>
+                        <span class="class-count" id="fish-detections">0</span>
+                    </div>
+                    <div class="yolo-class-item coral-class">
+                        <span class="class-color" style="background-color: #4ECDC4;"></span>
+                        <span class="class-name">Coral</span>
+                        <span class="class-count" id="coral-detections">0</span>
+                    </div>
+                    <div class="yolo-class-item other-class">
+                        <span class="class-color" style="background-color: #FFD166;"></span>
+                        <span class="class-name">Other</span>
+                        <span class="class-count" id="other-detections">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- YOLO Processing Controls -->
+        <!-- YOLO Processing Controls -->
+<div class="yolo-controls-container">
+    <div class="yolo-action-buttons">
+        <button class="secondary-btn" id="reset-yolo">
+            <i class="fas fa-redo"></i> Reset
+        </button>
+        <button class="primary-btn" id="start-yolo-annotation">
+            <i class="fas fa-play"></i> Start Annotation
+        </button>
+        <button class="primary-btn" id="download-yolo-annotated" disabled>
+            <i class="fas fa-download"></i> Download Annotated Video
+        </button>
+    </div>
+</div>
+            
+            <div class="yolo-action-buttons">
+                <button class="secondary-btn" id="reset-yolo">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+                <button class="primary-btn" id="start-yolo-annotation">
+                    <i class="fas fa-play"></i> Start Annotation
+                </button>
+                <button class="primary-btn" id="download-yolo-annotated" disabled>
+                    <i class="fas fa-download"></i> Download Annotated Video
+                </button>
+            </div>
+        </div>
+        
+        <!-- Captured Frames from YOLO -->
+        <div class="yolo-frames-section" id="yolo-frames-section" style="display: none;">
+            <h3 class="subsection-title">
+                <i class="fas fa-camera"></i> YOLO Detection Frames
+            </h3>
+            <div class="yolo-frames-grid" id="yolo-frames-grid"></div>
+        </div>
+    </div>
+</section>
+</main>
+
+    <!-- Hidden canvas for image processing -->
+    <canvas id="processing-canvas" style="display: none;"></canvas>
+    <canvas id="temp-canvas" style="display: none;"></canvas>
+    <canvas id="gradient-canvas" style="display: none;"></canvas>
+    <canvas id="gray-canvas" style="display: none;"></canvas>
+    
+    <script src="UWfull2.js"></script>
+</body>
+</html>
